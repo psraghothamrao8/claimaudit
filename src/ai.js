@@ -1,0 +1,94 @@
+// Firebase AI Logic hybrid inference: Gemini Nano in Chrome on-device, Gemini in the cloud as fallback.
+import { initializeApp } from "firebase/app";
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "firebase/app-check";
+import { getAI, getGenerativeModel, GoogleAIBackend, InferenceMode, Schema } from "firebase/ai";
+import { getRemoteConfig, fetchAndActivate, getValue } from "firebase/remote-config";
+
+const cfg = {
+  apiKey: import.meta.env.VITE_FB_API_KEY,
+  authDomain: import.meta.env.VITE_FB_AUTH_DOMAIN,
+  projectId: import.meta.env.VITE_FB_PROJECT_ID,
+  storageBucket: import.meta.env.VITE_FB_STORAGE_BUCKET,
+  messagingSenderId: import.meta.env.VITE_FB_SENDER_ID,
+  appId: import.meta.env.VITE_FB_APP_ID
+};
+export const firebaseReady = !!cfg.apiKey && !!cfg.projectId;
+
+let app, ai, extractor, writer, rc;
+const CATEGORIES = ["room", "nursing", "doctor_visit", "surgeon", "anaesthetist", "ot", "pharmacy", "consumables", "implants", "diagnostics", "other"];
+
+const billSchema = Schema.object({
+  properties: {
+    printed_total: Schema.number(),
+    items: Schema.array({
+      items: Schema.object({
+        properties: {
+          desc: Schema.string(),
+          category: Schema.enumString({ enum: CATEGORIES }),
+          qty: Schema.number(),
+          rate: Schema.number(),
+          amount: Schema.number()
+        }
+      })
+    })
+  }
+});
+
+export async function initFirebase() {
+  if (!firebaseReady) return { ok: false, reason: "No Firebase config in this build" };
+  app = initializeApp(cfg);
+  if (import.meta.env.VITE_APPCHECK_DEBUG === "true") self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
+  initializeAppCheck(app, { provider: new ReCaptchaEnterpriseProvider(import.meta.env.VITE_RECAPTCHA_KEY), isTokenAutoRefreshEnabled: true });
+  ai = getAI(app, { backend: new GoogleAIBackend() });
+
+  // Extraction: prefer Gemini Nano on this device so the bill image never leaves the browser.
+  extractor = getGenerativeModel(ai, {
+    mode: InferenceMode.PREFER_ON_DEVICE,
+    inCloudParams: { model: "gemini-3.5-flash-lite", generationConfig: { responseMimeType: "application/json", responseSchema: billSchema, temperature: 0 } },
+    onDeviceParams: { createOptions: { expectedInputs: [{ type: "image" }, { type: "text" }] }, promptOptions: { responseConstraint: billSchema } }
+  });
+  // Letter writing: cloud model for longer, careful prose. It only ever sees the scrubbed payload.
+  writer = getGenerativeModel(ai, { mode: InferenceMode.PREFER_IN_CLOUD, inCloudParams: { model: "gemini-3.5-flash", generationConfig: { temperature: 0.3, maxOutputTokens: 900 } } });
+
+  rc = getRemoteConfig(app);
+  rc.settings.minimumFetchIntervalMillis = 60000;
+  return { ok: true };
+}
+
+export async function loadRules(defaults) {
+  if (!rc) return { rules: defaults, source: "built-in defaults" };
+  rc.defaultConfig = { claim_rules: JSON.stringify(defaults) };
+  try { await fetchAndActivate(rc); } catch { return { rules: defaults, source: "built-in defaults (Remote Config unreachable)" }; }
+  try { const r = JSON.parse(getValue(rc, "claim_rules").asString()); return { rules: { ...defaults, ...r }, source: `Remote Config (rules ${r.version || "?"})` }; }
+  catch { return { rules: defaults, source: "built-in defaults" }; }
+}
+
+export async function warmDevice(onProgress) {
+  if (!extractor?.initializeDeviceModel) return;
+  try { await extractor.initializeDeviceModel(p => onProgress?.(p)); } catch { /* cloud fallback will be used */ }
+}
+
+async function toPart(blob) {
+  const b64 = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(fr.result.split(",")[1]); fr.readAsDataURL(blob); });
+  return { inlineData: { data: b64, mimeType: blob.type || "image/png" } };
+}
+
+export async function extractBill(blob) {
+  const t0 = performance.now();
+  const prompt = "This is a photo of an itemised Indian hospital bill. Return every charge line as JSON: desc (as printed, without any patient details), category (one of the allowed values), qty, rate, amount (numbers in rupees, no commas), and printed_total. Copy numbers exactly as printed, even if they look wrong. Do not include patient name, IDs, phone, address or diagnosis.";
+  const res = await extractor.generateContent([prompt, await toPart(blob)]);
+  const ms = performance.now() - t0;
+  const text = res.response.text().replace(/^```json|```$/g, "").trim();
+  return { bill: JSON.parse(text), source: res.response.inferenceSource || "unknown", ms };
+}
+
+export async function writeLetters(payload) {
+  const t0 = performance.now();
+  const prompt = `You draft dispute letters for an Indian health insurance claim. You receive ONLY anonymised numbers and rule IDs. Write two short, firm, polite letters in plain English.
+Letter A to the insurer's grievance cell about rule R5-PROPORTIONATE: proportionate deduction must not apply to pharmacy, consumables, implants or diagnostics (IRDAI Master Circular on Health Insurance, 2024). Ask for the shortfall to be paid.
+Letter B to the hospital billing desk about R1-ARITHMETIC and R2-DUPLICATE lines. Ask for a corrected bill.
+Use these placeholders exactly where personal details go: {{PATIENT_NAME}}, {{POLICY_NO}}, {{CLAIM_NO}}, {{HOSPITAL}}, {{UHID}}. Use the rupee amounts given. No markdown headings, no bullet symbols other than hyphens.
+DATA: ${JSON.stringify(payload)}`;
+  const res = await writer.generateContent(prompt);
+  return { text: res.response.text(), source: res.response.inferenceSource || "IN_CLOUD", ms: performance.now() - t0 };
+}
