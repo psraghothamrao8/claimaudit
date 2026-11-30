@@ -1,0 +1,23 @@
+{
+    "name": "claimaudit",
+    "version": "1.0.0",
+    "description": "",
+    "main": "index.js",
+    "scripts": {
+        "dev": "vite",
+        "build": "vite build",
+        "preview": "vite preview",
+        "bench": "node bench/benchmark.mjs"
+    },
+    "keywords": [],
+    "author": "",
+    "license": "ISC",
+    "dependencies": {
+        "firebase": "^13.4.0"
+    },
+    "devDependencies": {
+        "playwright": "1.65",
+        "vite": "^8.4.0"
+    },
+    "type": "module"
+}
