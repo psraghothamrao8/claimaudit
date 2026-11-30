@@ -5,3 +5,6 @@ dist/
 *.log
 shot*.png
 .firebase/
+video/*.mp3
+video/raw/
+video/out/

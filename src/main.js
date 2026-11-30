@@ -1,6 +1,7 @@
 ﻿import { audit, buildCloudPayload, privacyGate, DEFAULT_RULES, inr } from "./engine.js";
 import { DEMO_BILL, DEMO_POLICY, DEMO_SENSITIVE } from "./demo.js";
-import { initFirebase, loadRules, warmDevice, extractBill, writeLetters, firebaseReady, appCheckMode } from "./ai.js";
+import { initFirebase, loadRules, warmDevice, labelLines, writeLetters, firebaseReady, appCheckMode } from "./ai.js";
+import { ocr, parseRows, keywordCategory } from "./ocr.js";
 
 const $ = id => document.getElementById(id);
 const right = $("right");
@@ -25,23 +26,34 @@ function readPolicy() {
 }
 
 async function runExtraction(blob) {
-  right.innerHTML = `<div class="step"><span class="n">1</span><h3>Reading the bill</h3><span class="meta" id="xmeta">starting</span></div><div class="empty" id="xwait">Extracting line items...</div>`;
-  let bill, source, ms, note = "";
-  if (firebaseReady) {
+  right.innerHTML = `<div class="step"><span class="n">1</span><h3>Reading the bill</h3><span class="meta" id="xmeta">starting</span></div><div class="empty" id="xwait">Reading the photo on this device...</div>`;
+  const meta = t => { const m = $("xmeta"); if (m) m.textContent = t; };
+  let note = "", source = "KEYWORDS", ms = 0;
+  // 1. OCR and strict row parsing, in the browser. Patient header lines are dropped here.
+  const t0 = performance.now();
+  let parsed = { items: [], printed_total: null, dropped: 0 };
+  try { const text = await ocr(blob, p => meta(`OCR on device ${Math.round(p * 100)}%`)); parsed = parseRows(text); }
+  catch (e) { note += "OCR failed. "; }
+  const ocrMs = performance.now() - t0;
+  // 2. Gemini Nano labels each line with an IRDAI charge category (cloud Gemini if the device has no model).
+  // Deterministic keyword rules label the obvious lines; only the lines they cannot place go to the model.
+  parsed.items.forEach(it => { it.category = keywordCategory(it.desc); it.by = "rule"; });
+  const unsure = parsed.items.filter(it => it.category === "other");
+  if (firebaseReady && unsure.length) {
     try {
-      $("xmeta").textContent = "warming Gemini Nano";
-      await warmDevice(p => { $("xmeta").textContent = `downloading on-device model ${Math.round((p?.loaded ?? p) * 100) || ""}%`; });
-      $("xmeta").textContent = "extracting";
-      ({ bill, source, ms } = await extractBill(blob));
-    } catch (e) { note = "Model call failed (" + (e.message || e).toString().slice(0, 80) + "). "; }
+      meta(`Gemini Nano labelling ${unsure.length} unclear lines`);
+      const r = await labelLines(unsure.map(i => i.desc), 90000);
+      if (r.categories.length === unsure.length) { unsure.forEach((it, i) => { it.category = r.categories[i]; it.by = "model"; }); source = String(r.source).toUpperCase(); ms = r.ms; }
+      else note += `Model returned ${r.categories.length} labels for ${unsure.length} lines; keyword rules kept. `;
+    } catch (e) { note += "Model unavailable (" + (e.message || e).toString().slice(0, 60) + "); keyword rules kept. "; }
   }
-  if (!bill) {
-    if (!isDemo) { right.innerHTML += `<div class="finding">Could not read this bill: ${note || "Firebase AI Logic is not configured in this build."} You can still type the lines below.</div>`; bill = { printed_total: 0, items: [] }; source = "MANUAL"; ms = 0; }
-    else { bill = structuredClone(DEMO_BILL); source = "DEMO_FALLBACK"; ms = 0; note += "Showing the verified demo extraction so the audit can run."; }
+  let bill = { printed_total: parsed.printed_total, items: parsed.items };
+  if (!bill.items.length) {
+    if (isDemo) { bill = structuredClone(DEMO_BILL); source = "DEMO_FALLBACK"; note += "OCR found no rows; showing the verified demo extraction."; }
+    else note += "No bill rows found. Type the lines in below.";
   }
-  return { bill, source, ms, note };
+  return { bill, source, ms, ocrMs, dropped: parsed.dropped, note };
 }
-
 function accuracy(bill) {
   if (!isDemo) return null;
   let hit = 0;
@@ -56,19 +68,19 @@ function render(ex) {
   const auditMs = performance.now() - t0;
   current = { ex, r, policy };
   const acc = accuracy(ex.bill);
-  const srcLabel = { ON_DEVICE: "Gemini Nano, on this device", IN_CLOUD: "Gemini in the cloud (on-device model not available)", DEMO_FALLBACK: "verified demo extraction (no model available)", MANUAL: "manual entry" }[ex.source] || ex.source;
+  const srcLabel = `OCR on this device ${Math.round(ex.ocrMs || 0)} ms; unclear lines labelled by ` + ({ ON_DEVICE: "Gemini Nano on this device", IN_CLOUD: "cloud Gemini (no on-device model)", KEYWORDS: "keyword rules (no model)", DEMO_FALLBACK: "verified demo data" }[ex.source] || ex.source);
   if (ex.source === "ON_DEVICE") pill("pillDevice", "Extraction: ON-DEVICE", "on"); else if (ex.source === "IN_CLOUD") pill("pillDevice", "Extraction: CLOUD fallback", "cloud");
 
   const rows = r.items.map(it => {
     const flags = it.flags.map(f => `<span class="flag ${f}">${{ ARITH: "MATH", DUP: "DUPLICATE", NONPAY: "NON-PAYABLE" }[f]}</span>`).join("");
     const prop = RULES.proportionate_categories.includes(it.category) && r.ratio < 1 && !it.nonPayable && it.category !== "room" ? `<span class="flag PROP">x${r.ratio.toFixed(2)}</span>` : "";
-    return `<tr class="${it.flags.join(" ")}"><td>${it.idx}</td><td>${it.desc}${flags}${prop}</td><td>${it.category.replace("_", " ")}</td><td class="num"><input data-i="${it.idx - 1}" data-k="qty" value="${it.qty}"></td><td class="num"><input data-i="${it.idx - 1}" data-k="rate" value="${it.rate}"></td><td class="num"><input data-i="${it.idx - 1}" data-k="amount" value="${it.amount}"></td><td class="num">${inr(it.payable)}</td></tr>`;
+    return `<tr class="${it.flags.join(" ")}"><td>${it.idx}</td><td>${it.desc}${flags}${prop}</td><td>${it.category.replace("_", " ")}${it.by === "model" ? ' <span class="flag NANO">NANO</span>' : ""}</td><td class="num"><input data-i="${it.idx - 1}" data-k="qty" value="${it.qty}"></td><td class="num"><input data-i="${it.idx - 1}" data-k="rate" value="${it.rate}"></td><td class="num"><input data-i="${it.idx - 1}" data-k="amount" value="${it.amount}"></td><td class="num">${inr(it.payable)}</td></tr>`;
   }).join("");
 
   const findings = r.findings.map(f => `<div class="finding ${f.who}"><b>${f.rule}</b>${f.text}</div>`).join("") || `<div class="finding" style="border-left-color:var(--ok)">No errors found.</div>`;
 
   right.innerHTML = `
-  <div class="step"><span class="n">1</span><h3>Bill read</h3><span class="meta">${srcLabel}${ex.ms ? `, ${Math.round(ex.ms)} ms` : ""}${acc ? `, ${acc.hit}/${acc.total} lines exact` : ""}</span></div>
+  <div class="step"><span class="n">1</span><h3>Bill read</h3><span class="meta">${srcLabel}${ex.ms ? ` ${Math.round(ex.ms)} ms` : ""}${acc ? `, ${acc.hit}/${acc.total} lines exact` : ""}</span></div>
   ${ex.note ? `<div class="note">${ex.note}</div>` : ""}
   <table><thead><tr><th>#</th><th>Item</th><th>Category</th><th class="num">Qty</th><th class="num">Rate</th><th class="num">Billed</th><th class="num">Payable</th></tr></thead><tbody>${rows}</tbody></table>
   <div class="note">Edit any number and the audit reruns instantly. Room limit ${inr(r.capRate)}/day, room taken ${inr(r.actualRoomRate)}/day, so associated charges are paid at ${(r.ratio * 100).toFixed(1)}%.</div>
@@ -127,7 +139,7 @@ async function draft(r) {
   try {
     if (!firebaseReady) throw new Error("Firebase not configured");
     const out = await writeLetters(current.payload);
-    text = out.text; meta = `${out.source === "ON_DEVICE" ? "Gemini Nano" : "Gemini cloud"}, ${Math.round(out.ms)} ms`;
+    text = out.text; meta = `${String(out.source).toUpperCase() === "ON_DEVICE" ? "Gemini Nano on this device" : "cloud Gemini"}, ${Math.round(out.ms)} ms`;
   } catch (e) { text = templateLetters(current.payload); meta = "built-in template (model unavailable)"; }
   $("draftNote").textContent = meta + ". Highlighted details were filled in on this device.";
   $("letters").innerHTML = `<div class="letter">${rehydrate(text)}</div>`;
@@ -151,6 +163,11 @@ async function loadFile(f) {
 $("demo").onclick = loadDemo;
 $("file").onchange = e => e.target.files[0] && loadFile(e.target.files[0]);
 ["si", "cap", "paid"].forEach(id => $(id).addEventListener("change", () => current && render(current.ex)));
-window.ClaimAudit = { loadDemo };
+window.ClaimAudit = { loadDemo, labelLines, warmDevice };
 boot();
+
+
+
+
+
 

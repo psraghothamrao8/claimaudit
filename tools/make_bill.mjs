@@ -1,4 +1,4 @@
-// Renders the fictional demo bill to public/demo-bill.png from src/demo.js, so the image and the reference data never drift.
+﻿// Renders the fictional demo bill to public/demo-bill.png from src/demo.js, so the image and the reference data never drift.
 import { chromium } from "playwright";
 import { DEMO_BILL, DEMO_SENSITIVE } from "../src/demo.js";
 import { fileURLToPath } from "url";
@@ -12,9 +12,9 @@ body{margin:0;background:#fff;font:13px/1.35 "Courier New",monospace;color:#222;
 h1{font:700 19px Georgia,serif;margin:0;text-align:center;letter-spacing:.02em}.sub{text-align:center;font-size:11.5px;color:#444}
 .t{text-align:center;font-weight:700;margin:10px 0 6px;border-top:1px solid #444;border-bottom:1px solid #444;padding:3px}
 .meta{display:grid;grid-template-columns:1fr 1fr;gap:2px 20px;font-size:12px;margin-bottom:8px}
-table{width:100%;border-collapse:collapse}th,td{border-bottom:1px dotted #999;padding:3px 4px;text-align:left}th{border-bottom:1px solid #444}
-.r{text-align:right}.tot td{border-top:1px solid #444;font-weight:700}.foot{font-size:11px;color:#555;margin-top:10px}
-.stamp{position:absolute;right:60px;bottom:70px;border:2px solid #7a2a8a;color:#7a2a8a;font:700 13px Arial;padding:6px 10px;transform:rotate(-8deg);opacity:.7}
+table{width:100%;border-collapse:collapse}th,td{padding:4px 6px;text-align:left}th{border-bottom:1px solid #444}
+.r{text-align:right}.tot td{font-weight:700;padding-top:10px}.foot{font-size:11px;color:#555;margin-top:10px}
+.stamp{display:inline-block;margin-top:14px;margin-left:420px;border:2px solid #7a2a8a;color:#7a2a8a;font:700 13px Arial;padding:6px 10px;transform:rotate(-8deg);opacity:.7}
 </style></head><body style="position:relative">
 <h1>${DEMO_SENSITIVE.hospital.toUpperCase()}</h1><div class=sub>12th Cross, Jayanagar 4th Block, Bengaluru 560011 &middot; NABH Accredited &middot; GSTIN 29ABCDE1234F1Z5</div>
 <div class=t>FINAL IP BILL (INTERIM COPY FOR INSURANCE)</div>
@@ -27,6 +27,9 @@ table{width:100%;border-collapse:collapse}th,td{border-bottom:1px dotted #999;pa
 <tr class=tot><td></td><td>GRAND TOTAL</td><td></td><td></td><td class=r>${fmt(DEMO_BILL.printed_total)}</td></tr></tbody></table>
 <div class=foot>Amount in words: Rupees One Lakh Seventy Two Thousand Seven Hundred Ten only. E. &amp; O.E. This is a computer generated bill.</div>
 <div class=stamp>BILLING DEPT<br>VERIFIED</div></body></html>`;
-const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 820, height: 600 }, deviceScaleFactor: 1.5 });
+const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 820, height: 600 }, deviceScaleFactor: 2 });
 await pg.setContent(html); await pg.screenshot({ path: path.join(root, "public", "demo-bill.png"), fullPage: true, type: "png" });
 await b.close(); console.log("ok");
+
+
+
