@@ -1,0 +1,28 @@
+﻿<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ClaimAudit: find what your health insurer and hospital owe you</title>
+  <script type="module" crossorigin src="/claimaudit/assets/index-DG2lWuQY.js"></script>
+  <link rel="stylesheet" crossorigin href="/claimaudit/assets/index-DMQboJiv.css">
+</head><body>
+<header>
+  <div class="brand"><div class="mark">Rs</div><b>Claim<i>Audit</i></b><span>Your hospital bill is read on this device. Only anonymised numbers ever leave it.</span></div>
+  <div class="route"><span class="pill" id="pillDevice">On-device: checking</span><span class="pill" id="pillRules">Rules: built-in</span><span class="pill" id="pillCheck">App Check: off</span></div>
+</header>
+<main>
+  <section class="left">
+    <button class="demo" id="demo">Load Live Demo Scenario</button>
+    <label class="drop" id="drop"><input type="file" id="file" accept="image/png,image/jpeg" hidden><span>or drop a photo of your hospital bill (JPG or PNG)</span></label>
+    <div class="policy card">
+      <h2>Your policy</h2>
+      <label>Sum insured (&#8377;)<input id="si" value="500000"></label>
+      <label>Room rent limit (% of sum insured per day)<input id="cap" value="1"></label>
+      <label>Insurer actually paid (&#8377;)<input id="paid" value=""></label>
+    </div>
+    <figure class="bill" id="billWrap"><img id="billImg" alt="Hospital bill"><figcaption id="billCap"></figcaption></figure>
+  </section>
+  <section class="right" id="right">
+    <div class="empty">Press <b>Load Live Demo Scenario</b>. It loads a real-looking hospital bill and an insurer settlement, and walks through the whole audit in about ten seconds. No sign-in, no key.</div>
+  </section>
+</main>
+</body></html>
+
