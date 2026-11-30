@@ -1,0 +1,202 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1280px;height:720px;overflow:hidden;background:#FAF9F6;font-family:"Segoe UI",Helvetica,Arial,sans-serif;color:#1A1A1A}
+:root{--acc:#0F766E;--bad:#B42318;--warn:#A15C07}
+.scene{position:absolute;inset:0;opacity:0;transition:opacity .55s ease}
+.scene.on{opacity:1}
+.cap{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);background:rgba(20,20,20,.9);color:#fff;font-size:21px;line-height:1.35;padding:9px 18px;max-width:1060px;text-align:center;z-index:60;transition:opacity .2s;border-radius:2px}
+.dots{position:absolute;inset:0;background-image:radial-gradient(#DAD7CE 1px,transparent 1px);background-size:22px 22px;opacity:.55}
+.kick{font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--acc);font-weight:700}
+.h{font-size:52px;font-weight:800;letter-spacing:-.025em;line-height:1.08}
+/* hook */
+.paper{position:absolute;left:110px;top:60px;width:470px;height:560px;background:#fff;box-shadow:0 30px 60px rgba(0,0,0,.12);transform:rotate(-3deg) translateY(60px);opacity:0;transition:all 1s cubic-bezier(.2,.8,.2,1);padding:26px 28px;font:12.5px/1.75 "Courier New",monospace;color:#333;overflow:hidden}
+.on .paper{transform:rotate(-3deg);opacity:1}
+.paper h4{font:700 15px Georgia,serif;text-align:center;margin-bottom:2px}
+.paper .blur{filter:blur(4px)}
+.paper .ln{display:flex;justify-content:space-between;border-bottom:1px dotted #ccc}
+.paper .hl{position:relative}
+.ring{position:absolute;left:-8px;right:-8px;top:-3px;bottom:-3px;border:3px solid var(--bad);border-radius:14px;transform:scale(1.4);opacity:0;transition:all .45s cubic-bezier(.3,1.5,.5,1) 1.4s}
+.on .ring{transform:scale(1);opacity:1}
+.hookR{position:absolute;left:660px;top:150px;width:520px}
+.hookR .num{font-size:96px;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:1}
+.hookR .sub{font-size:24px;color:#555;margin-top:6px}
+.hookR .short{margin-top:34px;font-size:30px;font-weight:700;color:var(--bad);opacity:0;transform:translateY(12px);transition:all .5s 2.2s}
+.on .hookR .short{opacity:1;transform:none}
+/* rule */
+.rule{position:absolute;left:140px;right:140px;top:120px}
+.rulecard{margin-top:30px;display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.rc{background:#fff;border:1px solid #E2E0D8;padding:24px;opacity:0;transform:translateY(24px);transition:all .6s cubic-bezier(.2,.8,.2,1)}
+.rc.on{opacity:1;transform:none}
+.rc h3{font-size:15px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:12px}
+.rc .chips span{display:inline-block;border:1px solid #1A1A1A;padding:5px 11px;margin:4px 6px 4px 0;font-size:17px}
+.rc.ex h3{color:var(--acc)}.rc.ex .chips span{border-color:var(--acc);color:var(--acc)}
+.rc.pr h3{color:var(--warn)}.rc.pr .chips span{border-color:var(--warn);color:var(--warn)}
+.ruleNote{margin-top:26px;font-size:22px;color:#444;opacity:0;transition:opacity .6s}
+.ruleNote.on{opacity:1}
+/* title */
+.title{position:absolute;left:0;right:0;top:230px;text-align:center}
+.title h1{font-size:120px;font-weight:800;letter-spacing:-.045em;display:inline-flex;overflow:hidden}
+.title h1 span{display:inline-block;transform:translateY(115%);transition:transform .75s cubic-bezier(.2,.8,.2,1)}
+.title h1 span:nth-child(2){transition-delay:.12s;color:var(--acc)}
+.on .title h1 span{transform:none}
+.title p{font-size:27px;color:#555;margin-top:8px;opacity:0;transition:opacity .6s .8s}.on .title p{opacity:1}
+.lock{display:inline-flex;align-items:center;gap:10px;margin-top:26px;font-size:18px;color:var(--acc);border:1px solid var(--acc);padding:8px 16px;opacity:0;transition:opacity .6s 1.2s}.on .lock{opacity:1}
+/* app */
+.frame{position:absolute;left:70px;top:34px;width:1140px;height:620px;background:#fff;border:1px solid #D6D3C8;box-shadow:0 30px 70px rgba(0,0,0,.13);overflow:hidden;border-radius:10px;transform-origin:50% 40%;transition:transform 1.3s cubic-bezier(.45,0,.2,1)}
+.chrome{height:36px;background:#F1EFE9;border-bottom:1px solid #E2E0D8;display:flex;align-items:center;gap:7px;padding:0 14px}
+.dot{width:11px;height:11px;border-radius:50%;background:#D6D3C8}
+.url{margin-left:14px;background:#fff;border:1px solid #E2E0D8;border-radius:14px;padding:3px 14px;font-size:13px;color:#555;width:560px}
+.view{position:absolute;top:36px;left:0;width:1425px;height:730px;transform:scale(.8);transform-origin:0 0;border:0}
+.callout{position:absolute;background:#1A1A1A;color:#fff;font-size:19px;font-weight:600;padding:10px 16px;opacity:0;transform:translateY(8px);transition:all .35s;z-index:30;max-width:440px;border-left:4px solid var(--acc)}
+.callout.on{opacity:1;transform:none}
+/* arch */
+.arch{position:absolute;left:70px;right:70px;top:150px;height:400px}
+.node{position:absolute;background:#fff;border:1px solid #E2E0D8;padding:14px 16px;width:200px;opacity:0;transform:scale(.9);transition:all .5s cubic-bezier(.3,1.4,.5,1)}
+.node.on{opacity:1;transform:none}
+.node b{display:block;font-size:12px;letter-spacing:.1em;color:#777;margin-bottom:4px}
+.node h4{font-size:19px}.node p{font-size:14px;color:#555;margin-top:4px}
+.node.dev{border:2px solid var(--acc)}.node.dev b{color:var(--acc)}
+.node.cl{border:2px solid #3F3F46}
+.node.det{border:2px solid #1A1A1A}
+.zone{position:absolute;border:2px dashed var(--acc);border-radius:8px;opacity:0;transition:opacity .6s}
+.zone.on{opacity:1}
+.zone span{position:absolute;top:-13px;left:16px;background:#FAF9F6;padding:0 8px;color:var(--acc);font-weight:700;font-size:14px;letter-spacing:.08em}
+svg.wires{position:absolute;inset:0;overflow:visible}
+svg.wires path{fill:none;stroke:#1A1A1A;stroke-width:2;stroke-dasharray:400;stroke-dashoffset:400;transition:stroke-dashoffset .8s ease}
+svg.wires path.on{stroke-dashoffset:0}
+.packet{position:absolute;font:700 14px Consolas,monospace;background:#1A1A1A;color:#fff;padding:3px 8px;opacity:0;transition:all 1.6s cubic-bezier(.4,0,.2,1)}
+.badges{position:absolute;left:70px;bottom:92px;display:flex;gap:10px;opacity:0;transition:opacity .6s}.badges.on{opacity:1}
+.badges span{border:1px solid #1A1A1A;padding:5px 11px;font-size:15px;background:#fff}
+/* nums */
+.nums{position:absolute;left:80px;right:80px;top:190px;display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.num{background:#fff;border:1px solid #E2E0D8;padding:24px 20px;opacity:0;transform:translateY(16px);transition:all .5s cubic-bezier(.3,1.4,.5,1)}
+.num.on{opacity:1;transform:none}
+.num .v{font-size:52px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.num .l{font-size:16px;color:#555;margin-top:6px;line-height:1.4}
+.acc{color:var(--acc)}
+/* outro */
+.out{position:absolute;left:0;right:0;top:190px;text-align:center}
+.out h1{font-size:100px;font-weight:800;letter-spacing:-.045em}.out h1 span{color:var(--acc)}
+.out p{font-size:28px;color:#444;margin-top:6px}
+.out .links{margin-top:38px;font:20px/1.8 Consolas,monospace}.out .links b{color:var(--acc);font-weight:700}
+</style></head><body>
+<div class="dots"></div>
+
+<section class="scene" id="s1">
+  <div class="paper">
+    <h4>SRI LAKSHMI MULTISPECIALITY HOSPITAL</h4>
+    <div style="text-align:center;font-size:11px">FINAL IP BILL</div><br>
+    <div class="blur">Patient : Meera Krishnan &nbsp; UHID : SLH-2026-118734</div>
+    <div class="blur">Diagnosis : Acute calculous cholecystitis</div><br>
+    <div class="ln hl"><span>Single private AC room 3 x 9,000</span><span>27,000</span><i class="ring"></i></div>
+    <div class="ln"><span>Nursing charges 3 x 1,500</span><span>5,400</span></div>
+    <div class="ln"><span>Surgeon fee</span><span>45,000</span></div>
+    <div class="ln"><span>Operation theatre</span><span>22,000</span></div>
+    <div class="ln"><span>Pharmacy</span><span>18,640</span></div>
+    <div class="ln"><span>Surgical consumables</span><span>9,850</span></div>
+    <div class="ln"><span>Laboratory investigations</span><span>6,200</span></div>
+    <div class="ln"><span>USG abdomen</span><span>2,400</span></div>
+    <div class="ln"><span>USG abdomen</span><span>2,400</span></div>
+    <div class="ln"><span>...</span><span></span></div>
+    <div class="ln" style="font-weight:700"><span>GRAND TOTAL</span><span>1,72,710</span></div>
+  </div>
+  <div class="hookR"><div class="kick">Insurer settlement</div><div class="num">&#8377;<span id="paidN">0</span></div><div class="sub">paid on a bill of &#8377;1,72,710</div><div class="short">The room was &#8377;4,000 a day over the limit.<br>So they cut almost everything.</div></div>
+</section>
+
+<section class="scene" id="s2"><div class="rule"><div class="kick">IRDAI master circular, 2024</div><div class="h">A room over the limit can reduce some charges. Not all of them.</div>
+  <div class="rulecard">
+    <div class="rc pr" id="rc1"><h3>Reduced in proportion</h3><div class="chips"><span>Room</span><span>Nursing</span><span>Doctor visits</span><span>Surgeon</span><span>Anaesthetist</span><span>OT</span></div></div>
+    <div class="rc ex" id="rc2"><h3>Never reduced</h3><div class="chips"><span>Pharmacy</span><span>Consumables</span><span>Implants</span><span>Diagnostics</span></div></div>
+  </div>
+  <div class="ruleNote" id="rn">Checking it means reading a bill full of names, IDs and a diagnosis. Most people will not paste that into a chatbot.</div></div></section>
+
+<section class="scene" id="s3"><div class="title"><h1><span>Claim</span><span>Audit</span></h1><p>Find what your insurer and hospital owe you.</p><div class="lock">The bill stays on your device. Only anonymised numbers reach the cloud.</div></div></section>
+
+<section class="scene" id="s4">
+  <div class="frame" id="frame"><div class="chrome"><i class="dot"></i><i class="dot"></i><i class="dot"></i><div class="url" id="url">claimaudit.web.app</div></div>
+  <iframe class="view" id="app"></iframe></div>
+  <div class="callout" id="c1" style="left:120px;top:120px">One click: a real-looking bill and settlement</div>
+  <div class="callout" id="c2" style="left:640px;top:90px">Read by Gemini Nano, on this device</div>
+  <div class="callout" id="c3" style="left:640px;top:250px">Math error and a duplicate scan, flagged</div>
+  <div class="callout" id="c4" style="left:120px;top:110px">&#8377;23,382 to claim back, from exact rules</div>
+  <div class="callout" id="c5" style="left:640px;top:110px">The only thing that leaves: 427 bytes, checked in code</div>
+  <div class="callout" id="c6" style="left:640px;top:110px">Cloud Gemini drafts; names are filled in locally</div>
+</section>
+
+<section class="scene" id="s5">
+  <div class="arch" id="arch">
+    <div class="zone" id="z1" style="left:-10px;top:-24px;width:790px;height:330px"><span>ON YOUR DEVICE, IN CHROME</span></div>
+    <div class="node" id="a1" style="left:10px;top:40px"><b>INPUT</b><h4>Bill photo</h4><p>Names, IDs, diagnosis</p></div>
+    <div class="node dev" id="a2" style="left:270px;top:40px"><b>FIREBASE AI LOGIC</b><h4>Gemini Nano</h4><p>Photo to JSON, on device</p></div>
+    <div class="node det" id="a3" style="left:530px;top:40px"><b>NO MODEL</b><h4>Audit engine</h4><p>Arithmetic, duplicates, IRDAI rules</p></div>
+    <div class="node det" id="a4" style="left:530px;top:190px"><b>NO MODEL</b><h4>Privacy gate</h4><p>Blocks any personal string</p></div>
+    <div class="node cl" id="a5" style="left:880px;top:190px"><b>FIREBASE AI LOGIC</b><h4>Cloud Gemini</h4><p>Drafts letters from numbers</p></div>
+    <div class="node dev" id="a6" style="left:270px;top:190px"><b>IN THE BROWSER</b><h4>Letters filled in</h4><p>Real names, locally</p></div>
+    <svg class="wires" viewBox="0 0 1140 400"><path id="w1" d="M210 80 L270 80"/><path id="w2" d="M470 80 L530 80"/><path id="w3" d="M630 130 L630 190"/><path id="w4" d="M730 230 L880 230"/><path id="w5" d="M980 280 L980 340 L370 340 L370 290"/></svg>
+    <div class="packet" id="pk" style="left:740px;top:200px">427 B</div>
+  </div>
+  <div class="badges" id="bd"><span>App Check</span><span>Remote Config rules</span><span>Hosting</span><span>inferenceSource shown per call</span></div>
+</section>
+
+<section class="scene" id="s6"><div style="position:absolute;left:80px;top:90px" class="kick">Seeded benchmark, npm run bench</div><div style="position:absolute;left:80px;top:114px" class="h">Numbers you can rerun.</div>
+  <div class="nums">
+    <div class="num" id="n1"><div class="v"><span data-to="976">0</span>/976</div><div class="l">injected arithmetic errors found in 2,000 bills</div></div>
+    <div class="num" id="n2"><div class="v"><span data-to="993">0</span>/993</div><div class="l">duplicate lines found</div></div>
+    <div class="num" id="n3"><div class="v acc"><span data-to="0">0</span></div><div class="l">false positives</div></div>
+    <div class="num" id="n4"><div class="v"><span data-to="427">0</span> B</div><div class="l">sent to the cloud for the demo claim, after the privacy gate</div></div>
+  </div></section>
+
+<section class="scene" id="s7"><div class="out"><h1>Claim<span>Audit</span></h1><p>Your bill stays with you. Your money comes back.</p>
+  <div class="links"><b>try</b> <span id="liveUrl">claimaudit.web.app</span><br><b>code</b> github.com/psraghothamrao8/claimaudit</div></div></section>
+
+<div class="cap" id="cap" style="opacity:0"></div>
+<script>
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function show(id){ document.querySelectorAll('.scene').forEach(s => s.classList.toggle('on', s.id === id)); }
+function cap(t){ const c = $('cap'); c.textContent = t; c.style.opacity = t ? 1 : 0; }
+function count(el, to, d = 1300, fmt = v => Math.round(v).toLocaleString('en-IN')){ const t0 = performance.now();
+  const step = now => { const k = Math.min(1, (now - t0) / d), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(to * e); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
+function zoom(s, x, y){ $('frame').style.transform = `scale(${s}) translate(${x}px, ${y}px)`; }
+function callout(id){ document.querySelectorAll('.callout').forEach(c => c.classList.toggle('on', c.id === id)); }
+const doc = () => $('app').contentDocument, win = () => $('app').contentWindow;
+async function waitFor(fn, ms = 20000){ const t0 = Date.now(); while (Date.now() - t0 < ms) { try { if (fn()) return true; } catch {} await sleep(100); } return false; }
+
+window.play = async (S, appUrl, liveUrl) => {
+  const D = Object.fromEntries(S.map(s => [s.name, s]));
+  $('url').textContent = liveUrl.replace(/^https?:\/\//, ''); $('liveUrl').textContent = liveUrl.replace(/^https?:\/\//, '');
+  $('app').src = appUrl;
+  // 1 hook
+  show('s1'); cap(D.hook.text); await sleep(500); count($('paidN'), 94450, 1600); await sleep(D.hook.ms - 500);
+  // 2 rule
+  show('s2'); cap(D.rule.text); await sleep(500); $('rc1').classList.add('on'); await sleep(500); $('rc2').classList.add('on');
+  await sleep(Math.max(300, D.rule.ms * 0.55 - 1000)); $('rn').classList.add('on'); await sleep(D.rule.ms * 0.45);
+  // 3 title
+  show('s3'); cap(D.title.text); await sleep(D.title.ms);
+  // 4 app
+  show('s4'); cap(D.load.text); await sleep(700); callout('c1'); zoom(1.15, 180, 60); await sleep(900);
+  doc().getElementById('demo').click(); await sleep(Math.max(500, D.load.ms - 1600));
+  cap(D.nano.text); callout('c2'); zoom(1.35, -230, 150);
+  await waitFor(() => doc().querySelector('.big'), 25000); await sleep(Math.max(400, D.nano.ms - 600));
+  cap(D.flags.text); callout('c3'); zoom(1.3, -150, 40); const rows = doc().querySelectorAll('tbody tr'); rows[1]?.scrollIntoView({block:'center'}); await sleep(D.flags.ms);
+  cap(D.money.text); callout('c4'); doc().querySelector('.big').scrollIntoView({block:'start'}); win().scrollBy(0, -60); zoom(1.25, -110, 60); await sleep(D.money.ms);
+  cap(D.ledger.text); callout('c5'); doc().getElementById('payload').scrollIntoView({block:'center'}); zoom(1.25, -120, 0); await sleep(D.ledger.ms);
+  cap(D.letters.text); callout('c6'); doc().getElementById('draft').click(); doc().getElementById('draft').scrollIntoView({block:'start'}); win().scrollBy(0, -40); zoom(1.2, -100, 0);
+  await waitFor(() => doc().querySelector('.letter'), 30000); await sleep(Math.max(500, D.letters.ms - 1500));
+  callout(''); zoom(1, 0, 0);
+  // 5 architecture
+  show('s5'); cap(D.arch.text);
+  $('z1').classList.add('on'); for (const [n, w] of [['a1'],['a2','w1'],['a3','w2'],['a4','w3']]) { await sleep(420); $(n).classList.add('on'); if (w) $(w).classList.add('on'); }
+  await sleep(400); $('w4').classList.add('on'); $('a5').classList.add('on'); const pk = $('pk'); pk.style.opacity = 1; await sleep(50); pk.style.left = '900px';
+  await sleep(1400); $('w5').classList.add('on'); $('a6').classList.add('on'); await sleep(500); $('bd').classList.add('on');
+  await sleep(Math.max(500, D.arch.ms - 4300));
+  // 6 numbers
+  show('s6'); cap(D.nums.text);
+  for (const n of ['n1','n2','n3','n4']) { await sleep(330); $(n).classList.add('on'); const el = $(n).querySelector('[data-to]'); count(el, +el.dataset.to, 1200, v => Math.round(v).toString()); }
+  await sleep(D.nums.ms - 1300);
+  // 7 outro
+  show('s7'); cap(D.outro.text); await sleep(D.outro.ms + 700); cap('');
+  window.done = true;
+};
+</script></body></html>

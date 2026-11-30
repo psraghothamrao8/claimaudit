@@ -1,6 +1,6 @@
-// Firebase AI Logic hybrid inference: Gemini Nano in Chrome on-device, Gemini in the cloud as fallback.
+﻿// Firebase AI Logic hybrid inference: Gemini Nano in Chrome on-device, Gemini in the cloud as fallback.
 import { initializeApp } from "firebase/app";
-import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "firebase/app-check";
+import { initializeAppCheck, ReCaptchaV3Provider } from "firebase/app-check";
 import { getAI, getGenerativeModel, GoogleAIBackend, InferenceMode, Schema } from "firebase/ai";
 import { getRemoteConfig, fetchAndActivate, getValue } from "firebase/remote-config";
 
@@ -38,7 +38,7 @@ export async function initFirebase() {
   if (!firebaseReady) return { ok: false, reason: "No Firebase config in this build" };
   app = initializeApp(cfg);
   if (import.meta.env.VITE_APPCHECK_DEBUG === "true") self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
-  initializeAppCheck(app, { provider: new ReCaptchaEnterpriseProvider(import.meta.env.VITE_RECAPTCHA_KEY), isTokenAutoRefreshEnabled: true });
+  initializeAppCheck(app, { provider: new ReCaptchaV3Provider(import.meta.env.VITE_RECAPTCHA_KEY), isTokenAutoRefreshEnabled: true });
   ai = getAI(app, { backend: new GoogleAIBackend() });
 
   // Extraction: prefer Gemini Nano on this device so the bill image never leaves the browser.
@@ -48,7 +48,7 @@ export async function initFirebase() {
     onDeviceParams: { createOptions: { expectedInputs: [{ type: "image" }, { type: "text" }] }, promptOptions: { responseConstraint: billSchema } }
   });
   // Letter writing: cloud model for longer, careful prose. It only ever sees the scrubbed payload.
-  writer = getGenerativeModel(ai, { mode: InferenceMode.PREFER_IN_CLOUD, inCloudParams: { model: "gemini-3.5-flash", generationConfig: { temperature: 0.3, maxOutputTokens: 900 } } });
+  writer = getGenerativeModel(ai, { mode: InferenceMode.PREFER_IN_CLOUD, inCloudParams: { model: "gemini-3.5-flash-lite", generationConfig: { temperature: 0.3, maxOutputTokens: 900 } } });
 
   rc = getRemoteConfig(app);
   rc.settings.minimumFetchIntervalMillis = 60000;
@@ -92,3 +92,4 @@ DATA: ${JSON.stringify(payload)}`;
   const res = await writer.generateContent(prompt);
   return { text: res.response.text(), source: res.response.inferenceSource || "IN_CLOUD", ms: performance.now() - t0 };
 }
+

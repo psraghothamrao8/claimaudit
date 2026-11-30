@@ -136,7 +136,7 @@ async function draft(r) {
 async function loadDemo() {
   isDemo = true; sensitive = { ...DEMO_SENSITIVE, claim_no: "CLM-26-778102" };
   $("si").value = DEMO_POLICY.sum_insured; $("cap").value = DEMO_POLICY.room_cap_pct; $("paid").value = DEMO_POLICY.insurer_paid;
-  const blob = await (await fetch("/demo-bill.png")).blob();
+  const blob = await (await fetch(import.meta.env.BASE_URL + "demo-bill.png")).blob();
   $("billImg").src = URL.createObjectURL(blob); $("billImg").style.display = "block";
   $("billCap").textContent = "Demo bill. Patient, hospital and amounts are fictional.";
   render(await runExtraction(blob));
