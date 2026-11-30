@@ -1,0 +1,74 @@
+[
+ {
+  "name": "hook",
+  "text": "Ninety-four thousand, four hundred and fifty rupees. That is what the insurer paid, on a bill of one lakh seventy-two thousand. The room was over the policy limit, so they cut almost everything.",
+  "ms": 11564,
+  "dur": 11.064
+ },
+ {
+  "name": "rule",
+  "text": "But since 2024, India's insurance regulator says that cut can only touch room, nursing, doctor and theatre charges. Never pharmacy, consumables, implants or diagnostics. Checking it means reading a bill full of names, IDs and a diagnosis. Most people will not paste that into a chatbot.",
+  "ms": 19676,
+  "dur": 19.176
+ },
+ {
+  "name": "title",
+  "text": "ClaimAudit checks it for you. And the bill never leaves your device.",
+  "ms": 4292,
+  "dur": 3.792
+ },
+ {
+  "name": "load",
+  "text": "One click loads a real-looking hospital bill, and the insurer's settlement.",
+  "ms": 4532,
+  "dur": 4.032
+ },
+ {
+  "name": "nano",
+  "text": "Gemini Nano, running inside Chrome through Firebase AI Logic, reads the photo into structured line items. On device. Nothing is uploaded.",
+  "ms": 9572,
+  "dur": 9.072
+ },
+ {
+  "name": "flags",
+  "text": "A deterministic engine checks every line. It catches a nursing charge that does not multiply out, and an ultrasound billed twice.",
+  "ms": 7988,
+  "dur": 7.488
+ },
+ {
+  "name": "money",
+  "text": "Then it applies the regulator's rule exactly. Twenty thousand rupees the insurer should not have deducted, plus three thousand three hundred in hospital errors. Twenty-three thousand, three hundred and eighty-two rupees to claim back.",
+  "ms": 13268,
+  "dur": 12.768
+ },
+ {
+  "name": "ledger",
+  "text": "Before anything goes to the cloud, the privacy ledger shows exactly what would leave: four hundred and twenty-seven bytes of numbers and rule IDs. Code blocks the call if a name, an ID, a phone number or a diagnosis is inside.",
+  "ms": 14060,
+  "dur": 13.56
+ },
+ {
+  "name": "letters",
+  "text": "Cloud Gemini drafts two dispute letters from those numbers alone. The patient's name and policy number are filled in locally, in the browser.",
+  "ms": 8516,
+  "dur": 8.016
+ },
+ {
+  "name": "arch",
+  "text": "So each side does what it is best at. The private reading happens on device. The careful writing happens in the cloud, on anonymised data. App Check guards every call, and Remote Config holds the rules.",
+  "ms": 12308,
+  "dur": 11.808
+ },
+ {
+  "name": "nums",
+  "text": "And the engine is tested. Two thousand seeded bills. Every injected error found, with zero false positives.",
+  "ms": 7388,
+  "dur": 6.888
+ },
+ {
+  "name": "outro",
+  "text": "ClaimAudit. Your bill stays with you. Your money comes back.",
+  "ms": 4436,
+  "dur": 3.936
+ }
+]

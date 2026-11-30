@@ -1,6 +1,6 @@
 ﻿import { audit, buildCloudPayload, privacyGate, DEFAULT_RULES, inr } from "./engine.js";
 import { DEMO_BILL, DEMO_POLICY, DEMO_SENSITIVE } from "./demo.js";
-import { initFirebase, loadRules, warmDevice, extractBill, writeLetters, firebaseReady } from "./ai.js";
+import { initFirebase, loadRules, warmDevice, extractBill, writeLetters, firebaseReady, appCheckMode } from "./ai.js";
 
 const $ = id => document.getElementById(id);
 const right = $("right");
@@ -15,7 +15,7 @@ async function boot() {
   pill("pillDevice", hasNano ? `Gemini Nano: ${avail}` : "Gemini Nano: not in this browser (cloud fallback)", hasNano && avail === "available" ? "on" : "");
   const fb = await initFirebase();
   if (fb.ok) {
-    pill("pillCheck", "App Check: on", "on");
+    pill("pillCheck", "App Check: " + appCheckMode, "on");
     const r = await loadRules(DEFAULT_RULES); RULES = r.rules; pill("pillRules", r.source, r.source.startsWith("Remote") ? "on" : "");
   } else pill("pillCheck", "Firebase: not configured", "");
 }

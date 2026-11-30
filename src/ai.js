@@ -15,6 +15,7 @@ const cfg = {
 export const firebaseReady = !!cfg.apiKey && !!cfg.projectId;
 
 let app, ai, extractor, writer, rc;
+export let appCheckMode = "off";
 const CATEGORIES = ["room", "nursing", "doctor_visit", "surgeon", "anaesthetist", "ot", "pharmacy", "consumables", "implants", "diagnostics", "other"];
 
 const billSchema = Schema.object({
@@ -37,8 +38,12 @@ const billSchema = Schema.object({
 export async function initFirebase() {
   if (!firebaseReady) return { ok: false, reason: "No Firebase config in this build" };
   app = initializeApp(cfg);
-  if (import.meta.env.VITE_APPCHECK_DEBUG === "true") self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
-  initializeAppCheck(app, { provider: new ReCaptchaV3Provider(import.meta.env.VITE_RECAPTCHA_KEY), isTokenAutoRefreshEnabled: true });
+  // App Check: reCAPTCHA v3 when a site key is configured; otherwise the App Check debug provider
+  // (the contest accepts debug tokens). The debug token is printed to the console for registration.
+  const siteKey = import.meta.env.VITE_RECAPTCHA_KEY;
+  if (!siteKey || import.meta.env.VITE_APPCHECK_DEBUG === "true") self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
+  appCheckMode = siteKey ? "reCAPTCHA v3" : "debug provider";
+  initializeAppCheck(app, { provider: new ReCaptchaV3Provider(siteKey || "debug-mode-no-site-key"), isTokenAutoRefreshEnabled: true });
   ai = getAI(app, { backend: new GoogleAIBackend() });
 
   // Extraction: prefer Gemini Nano on this device so the bill image never leaves the browser.
