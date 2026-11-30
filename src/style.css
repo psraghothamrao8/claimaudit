@@ -1,0 +1,47 @@
+:root{--bg:#FAF9F6;--ink:#1A1A1A;--mute:#6B6B6B;--line:#E2E0D8;--acc:#0F766E;--bad:#B42318;--warn:#A15C07;--ok:#1E7A3A}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",Helvetica,Arial,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 28px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.brand b{font-size:21px;letter-spacing:-.01em;margin-right:12px}.brand span{color:var(--mute);font-size:13px}
+.route{display:flex;gap:8px;flex-wrap:wrap}
+.pill{font-size:12.5px;border:1px solid var(--line);padding:4px 10px;background:#fff;white-space:nowrap}
+.pill.on{border-color:var(--acc);color:var(--acc);font-weight:600}.pill.cloud{border-color:#3F3F46;color:#3F3F46;font-weight:600}
+main{display:grid;grid-template-columns:400px 1fr;min-height:calc(100vh - 62px)}
+.left{background:#fff;border-right:1px solid var(--line);padding:20px 22px}
+.right{padding:20px 28px 60px}
+button{font:600 14px "Segoe UI",sans-serif;cursor:pointer;border:1px solid var(--ink);background:var(--ink);color:#fff;padding:9px 14px}
+button.ghost{background:#fff;color:var(--ink)}
+button.demo{width:100%;padding:14px;font-size:16px;background:var(--acc);border-color:var(--acc)}
+.drop{display:block;margin:10px 0 14px;border:1px dashed var(--line);padding:12px;text-align:center;color:var(--mute);font-size:13px;cursor:pointer}
+.card{background:#fff;border:1px solid var(--line);padding:14px 16px;margin-bottom:16px}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--mute);margin:0 0 10px;font-weight:600}
+.policy label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;margin:6px 0}
+.policy input{width:110px;border:1px solid var(--line);padding:4px 6px;font:inherit;text-align:right}
+.bill img{width:100%;border:1px solid var(--line);display:none}.bill figcaption{font-size:12px;color:var(--mute);margin-top:6px}
+.bill{margin:0}
+.empty{border:1px dashed var(--line);background:#fff;padding:48px;text-align:center;color:var(--mute)}
+.step{display:flex;align-items:baseline;gap:10px;margin:22px 0 10px}
+.step .n{font:700 12px Consolas,monospace;color:#fff;background:var(--ink);padding:2px 7px}
+.step h3{margin:0;font-size:17px}.step .meta{margin-left:auto;font-size:12.5px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line)}
+th,td{padding:6px 9px;border-bottom:1px solid var(--line);font-size:13px;text-align:left}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--mute);font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+td input{width:100%;border:0;background:transparent;font:inherit;text-align:right}
+tr.ARITH td,tr.DUP td{background:#FDF0EE}tr.NONPAY td{color:#9A9A9A}
+.flag{font:700 10.5px Consolas,monospace;padding:1px 5px;border:1px solid currentColor;margin-left:4px}
+.flag.ARITH,.flag.DUP{color:var(--bad)}.flag.NONPAY{color:var(--mute)}.flag.PROP{color:var(--warn)}
+.big{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:14px}
+.big .card{margin:0}.big .v{font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1.05;font-variant-numeric:tabular-nums}
+.big .l{font-size:13px;color:var(--mute)}.v.acc{color:var(--acc)}
+.finding{background:#fff;border:1px solid var(--line);border-left:3px solid var(--bad);padding:10px 14px;margin:8px 0;font-size:14px}
+.finding.insurer{border-left-color:var(--warn)}
+.finding b{font-family:Consolas,monospace;font-size:12px;margin-right:8px}
+.ledger{display:grid;grid-template-columns:1.2fr 1fr;gap:14px}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;font:12px/1.45 Consolas,monospace;background:#F4F3EF;border:1px solid var(--line);padding:10px;max-height:260px;overflow:auto}
+.checks div{font-size:13px;padding:3px 0}.checks .ok{color:var(--ok)}.checks .no{color:var(--bad)}
+.letter{white-space:pre-wrap;font:14px/1.6 Georgia,"Times New Roman",serif;background:#fff;border:1px solid var(--line);padding:18px 22px}
+.letter mark{background:#E6F4F1;color:inherit;padding:0 2px}
+.note{font-size:12.5px;color:var(--mute);margin-top:6px}
+.row{display:flex;gap:8px;align-items:center;margin-top:8px}
+@media (max-width:900px){main{grid-template-columns:1fr}.big,.ledger{grid-template-columns:1fr}}
