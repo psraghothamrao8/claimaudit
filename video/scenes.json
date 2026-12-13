@@ -25,9 +25,9 @@
  },
  {
   "name": "nano",
-  "text": "Gemini Nano, running inside Chrome through Firebase AI Logic, reads the photo into structured line items. On device. Nothing is uploaded.",
-  "ms": 9572,
-  "dur": 9.072
+  "text": "The photo is read right here in the browser. Then Gemini Nano, running on device through Firebase AI Logic, sorts the unclear lines into the regulator's categories. Nothing is uploaded.",
+  "ms": 11444,
+  "dur": 10.944
  },
  {
   "name": "flags",

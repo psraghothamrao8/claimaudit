@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset="utf-8">
+﻿<!doctype html><html><head><meta charset="utf-8">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:1280px;height:720px;overflow:hidden;background:#FAF9F6;font-family:"Segoe UI",Helvetica,Arial,sans-serif;color:#1A1A1A}
@@ -19,7 +19,7 @@ html,body{width:1280px;height:720px;overflow:hidden;background:#FAF9F6;font-fami
 .ring{position:absolute;left:-8px;right:-8px;top:-3px;bottom:-3px;border:3px solid var(--bad);border-radius:14px;transform:scale(1.4);opacity:0;transition:all .45s cubic-bezier(.3,1.5,.5,1) 1.4s}
 .on .ring{transform:scale(1);opacity:1}
 .hookR{position:absolute;left:660px;top:150px;width:520px}
-.hookR .num{font-size:96px;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:1}
+.hookR .big{font-size:96px;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:1}
 .hookR .sub{font-size:24px;color:#555;margin-top:6px}
 .hookR .short{margin-top:34px;font-size:30px;font-weight:700;color:var(--bad);opacity:0;transform:translateY(12px);transition:all .5s 2.2s}
 .on .hookR .short{opacity:1;transform:none}
@@ -43,11 +43,11 @@ html,body{width:1280px;height:720px;overflow:hidden;background:#FAF9F6;font-fami
 .title p{font-size:27px;color:#555;margin-top:8px;opacity:0;transition:opacity .6s .8s}.on .title p{opacity:1}
 .lock{display:inline-flex;align-items:center;gap:10px;margin-top:26px;font-size:18px;color:var(--acc);border:1px solid var(--acc);padding:8px 16px;opacity:0;transition:opacity .6s 1.2s}.on .lock{opacity:1}
 /* app */
-.frame{position:absolute;left:70px;top:34px;width:1140px;height:620px;background:#fff;border:1px solid #D6D3C8;box-shadow:0 30px 70px rgba(0,0,0,.13);overflow:hidden;border-radius:10px;transform-origin:50% 40%;transition:transform 1.3s cubic-bezier(.45,0,.2,1)}
+.frame{position:absolute;left:70px;top:60px;width:1140px;height:518px;background:#fff;border:1px solid #D6D3C8;box-shadow:0 30px 70px rgba(0,0,0,.13);overflow:hidden;border-radius:10px;transform-origin:50% 40%;transition:transform 1.3s cubic-bezier(.45,0,.2,1)}
 .chrome{height:36px;background:#F1EFE9;border-bottom:1px solid #E2E0D8;display:flex;align-items:center;gap:7px;padding:0 14px}
 .dot{width:11px;height:11px;border-radius:50%;background:#D6D3C8}
 .url{margin-left:14px;background:#fff;border:1px solid #E2E0D8;border-radius:14px;padding:3px 14px;font-size:13px;color:#555;width:560px}
-.view{position:absolute;top:36px;left:0;width:1425px;height:730px;transform:scale(.8);transform-origin:0 0;border:0}
+.view{position:absolute;top:36px;left:0;width:1140px;height:482px;object-fit:cover;object-position:top left;transition:opacity .45s}
 .callout{position:absolute;background:#1A1A1A;color:#fff;font-size:19px;font-weight:600;padding:10px 16px;opacity:0;transform:translateY(8px);transition:all .35s;z-index:30;max-width:440px;border-left:4px solid var(--acc)}
 .callout.on{opacity:1;transform:none}
 /* arch */
@@ -101,7 +101,7 @@ svg.wires path.on{stroke-dashoffset:0}
     <div class="ln"><span>...</span><span></span></div>
     <div class="ln" style="font-weight:700"><span>GRAND TOTAL</span><span>1,72,710</span></div>
   </div>
-  <div class="hookR"><div class="kick">Insurer settlement</div><div class="num">&#8377;<span id="paidN">0</span></div><div class="sub">paid on a bill of &#8377;1,72,710</div><div class="short">The room was &#8377;4,000 a day over the limit.<br>So they cut almost everything.</div></div>
+  <div class="hookR"><div class="kick">Insurer settlement</div><div class="big">&#8377;<span id="paidN">0</span></div><div class="sub">paid on a bill of &#8377;1,72,710</div><div class="short">The room was &#8377;4,000 a day over the limit.<br>So they cut almost everything.</div></div>
 </section>
 
 <section class="scene" id="s2"><div class="rule"><div class="kick">IRDAI master circular, 2024</div><div class="h">A room over the limit can reduce some charges. Not all of them.</div>
@@ -115,9 +115,9 @@ svg.wires path.on{stroke-dashoffset:0}
 
 <section class="scene" id="s4">
   <div class="frame" id="frame"><div class="chrome"><i class="dot"></i><i class="dot"></i><i class="dot"></i><div class="url" id="url">claimaudit.web.app</div></div>
-  <iframe class="view" id="app"></iframe></div>
+  <img class="view" id="app" src="shots/1start.jpg"><img class="view" id="app2" style="opacity:0"></div>
   <div class="callout" id="c1" style="left:120px;top:120px">One click: a real-looking bill and settlement</div>
-  <div class="callout" id="c2" style="left:640px;top:90px">Read by Gemini Nano, on this device</div>
+  <div class="callout" id="c2" style="left:640px;top:90px">OCR and Gemini Nano, both on this device</div>
   <div class="callout" id="c3" style="left:640px;top:250px">Math error and a duplicate scan, flagged</div>
   <div class="callout" id="c4" style="left:120px;top:110px">&#8377;23,382 to claim back, from exact rules</div>
   <div class="callout" id="c5" style="left:640px;top:110px">The only thing that leaves: 427 bytes, checked in code</div>
@@ -166,7 +166,6 @@ async function waitFor(fn, ms = 20000){ const t0 = Date.now(); while (Date.now()
 window.play = async (S, appUrl, liveUrl) => {
   const D = Object.fromEntries(S.map(s => [s.name, s]));
   $('url').textContent = liveUrl.replace(/^https?:\/\//, ''); $('liveUrl').textContent = liveUrl.replace(/^https?:\/\//, '');
-  $('app').src = appUrl;
   // 1 hook
   show('s1'); cap(D.hook.text); await sleep(500); count($('paidN'), 94450, 1600); await sleep(D.hook.ms - 500);
   // 2 rule
@@ -174,18 +173,16 @@ window.play = async (S, appUrl, liveUrl) => {
   await sleep(Math.max(300, D.rule.ms * 0.55 - 1000)); $('rn').classList.add('on'); await sleep(D.rule.ms * 0.45);
   // 3 title
   show('s3'); cap(D.title.text); await sleep(D.title.ms);
-  // 4 app
-  show('s4'); cap(D.load.text); await sleep(700); callout('c1'); zoom(1.15, 180, 60); await sleep(900);
-  doc().getElementById('demo').click(); await sleep(Math.max(500, D.load.ms - 1600));
-  cap(D.nano.text); callout('c2'); zoom(1.35, -230, 150);
-  await waitFor(() => doc().querySelector('.big'), 25000); await sleep(Math.max(400, D.nano.ms - 600));
-  cap(D.flags.text); callout('c3'); zoom(1.3, -150, 40); const rows = doc().querySelectorAll('tbody tr'); rows[1]?.scrollIntoView({block:'center'}); await sleep(D.flags.ms);
-  cap(D.money.text); callout('c4'); doc().querySelector('.big').scrollIntoView({block:'start'}); win().scrollBy(0, -60); zoom(1.25, -110, 60); await sleep(D.money.ms);
-  cap(D.ledger.text); callout('c5'); doc().getElementById('payload').scrollIntoView({block:'center'}); zoom(1.25, -120, 0); await sleep(D.ledger.ms);
-  cap(D.letters.text); callout('c6'); doc().getElementById('draft').click(); doc().getElementById('draft').scrollIntoView({block:'start'}); win().scrollBy(0, -40); zoom(1.2, -100, 0);
-  await waitFor(() => doc().querySelector('.letter'), 30000); await sleep(Math.max(500, D.letters.ms - 1500));
-  callout(''); zoom(1, 0, 0);
-  // 5 architecture
+  // 4 app: real frames captured from a run in Chrome with Gemini Nano on device
+  let front = $('app'), back = $('app2');
+  const shot = async name => { back.src = 'shots/' + name + '.jpg'; await new Promise(r => back.complete ? r() : back.onload = r); back.style.opacity = 1; front.style.opacity = 0; [front, back] = [back, front]; };
+  show('s4'); cap(D.load.text); await sleep(600); callout('c1'); zoom(1.18, 230, 70); await sleep(Math.max(600, D.load.ms * 0.5)); await shot('2ocr'); await sleep(D.load.ms * 0.5 - 600);
+  cap(D.nano.text); callout('c2'); zoom(1.3, -260, 120); await shot('3nano'); await sleep(D.nano.ms * 0.55); await shot('4table'); await sleep(D.nano.ms * 0.45);
+  cap(D.flags.text); callout('c3'); zoom(1.35, -120, 20); await sleep(D.flags.ms);
+  cap(D.money.text); callout('c4'); await shot('5money'); zoom(1.22, -60, 60); await sleep(D.money.ms);
+  cap(D.ledger.text); callout('c5'); await shot('6ledger'); zoom(1.25, -140, 30); await sleep(D.ledger.ms);
+  cap(D.letters.text); callout('c6'); await shot('7letters'); zoom(1.2, -120, 10); await sleep(D.letters.ms);
+  callout(''); zoom(1, 0, 0);  // 5 architecture
   show('s5'); cap(D.arch.text);
   $('z1').classList.add('on'); for (const [n, w] of [['a1'],['a2','w1'],['a3','w2'],['a4','w3']]) { await sleep(420); $(n).classList.add('on'); if (w) $(w).classList.add('on'); }
   await sleep(400); $('w4').classList.add('on'); $('a5').classList.add('on'); const pk = $('pk'); pk.style.opacity = 1; await sleep(50); pk.style.left = '900px';
@@ -200,3 +197,6 @@ window.play = async (S, appUrl, liveUrl) => {
   window.done = true;
 };
 </script></body></html>
+
+
+
